@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useContact } from '@/Hooks/contact'; 
 import { toast } from 'react-hot-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/Dialog'; 
+import Skeleton, { SkeletonGroup } from "@/components/Skeleton";
 
 interface SelectedContact {
   _id: string;
@@ -19,6 +20,7 @@ export default function ContactsPage() {
   const [open, setOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(5); // Reduced from 8 to 5 for better readability
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchContacts();
@@ -112,56 +114,81 @@ export default function ContactsPage() {
           </div>
         ) : (
           <>
-            <div className="grid gap-4">
-              {currentItems.map((contact) => (
-                <div key={contact._id} className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300 p-4 sm:p-6 flex flex-col sm:flex-row justify-between border border-gray-100 dark:border-gray-700">
-                  <div className="flex-1">
-                    <div className="flex items-start gap-3">
-                      <div className="bg-blue-100 dark:bg-blue-900/30 p-2 rounded-lg">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                        </svg>
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-                          <h2 className="font-semibold text-gray-800 dark:text-white truncate">{contact.name}</h2>
-                          <a href={`mailto:${contact.email}`} className="text-sm text-blue-600 dark:text-blue-400 hover:underline truncate">
-                            {contact.email}
-                          </a>
+            <div className="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
+              {loading ? (
+                <div className="p-4">
+                  <Skeleton type="title" className="mb-6" />
+                  <div className="space-y-4">
+                    {Array.from({ length: itemsPerPage }).map((_, i) => (
+                      <div key={i} className="flex items-center justify-between p-4 border-b dark:border-gray-700">
+                        <div className="flex items-center space-x-4">
+                          <Skeleton type="avatar" />
+                          <div className="space-y-2">
+                            <Skeleton type="text" className="w-32" />
+                            <Skeleton type="text" className="w-48" />
+                          </div>
                         </div>
-                        <p className="text-gray-600 dark:text-gray-300 text-sm mt-1 line-clamp-2">{contact.message}</p>
-                        <div className="flex items-center text-xs text-gray-500 dark:text-gray-400 mt-2">
-                          <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                          </svg>
-                          {new Date(contact.createdAt).toLocaleString()}
+                        <div className="flex items-center space-x-4">
+                          <Skeleton type="text" className="w-24" />
+                          <Skeleton type="text" className="w-20" />
                         </div>
                       </div>
-                    </div>
-                  </div>
-                  <div className="flex sm:flex-col gap-2 mt-3 sm:mt-0 sm:ml-4">
-                    <button
-                      onClick={() => handleViewContact(contacts.find(c => c._id === contact._id) as SelectedContact)}
-                      className="flex items-center justify-center gap-1 px-3 py-1.5 sm:px-4 sm:py-2 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors text-sm"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                      </svg>
-                      <span>View</span>
-                    </button>
-                    <button
-                      onClick={() => handleDeleteContact(contact._id)}
-                      className="flex items-center justify-center gap-1 px-3 py-1.5 sm:px-4 sm:py-2 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors text-sm"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                      </svg>
-                      <span>Delete</span>
-                    </button>
+                    ))}
                   </div>
                 </div>
-              ))}
+              ) : (
+                <div className="grid gap-4">
+                  {currentItems.map((contact) => (
+                    <div key={contact._id} className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300 p-4 sm:p-6 flex flex-col sm:flex-row justify-between border border-gray-100 dark:border-gray-700">
+                      <div className="flex-1">
+                        <div className="flex items-start gap-3">
+                          <div className="bg-blue-100 dark:bg-blue-900/30 p-2 rounded-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                              <h2 className="font-semibold text-gray-800 dark:text-white truncate">{contact.name}</h2>
+                              <a href={`mailto:${contact.email}`} className="text-sm text-blue-600 dark:text-blue-400 hover:underline truncate">
+                                {contact.email}
+                              </a>
+                            </div>
+                            <p className="text-gray-600 dark:text-gray-300 text-sm mt-1 line-clamp-2">{contact.message}</p>
+                            <div className="flex items-center text-xs text-gray-500 dark:text-gray-400 mt-2">
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                              </svg>
+                              {new Date(contact.createdAt).toLocaleString()}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex sm:flex-col gap-2 mt-3 sm:mt-0 sm:ml-4">
+                        <button
+                          onClick={() => handleViewContact(contacts.find(c => c._id === contact._id) as SelectedContact)}
+                          className="flex items-center justify-center gap-1 px-3 py-1.5 sm:px-4 sm:py-2 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors text-sm"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                          </svg>
+                          <span>View</span>
+                        </button>
+                        <button
+                          onClick={() => handleDeleteContact(contact._id)}
+                          className="flex items-center justify-center gap-1 px-3 py-1.5 sm:px-4 sm:py-2 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors text-sm"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                          <span>Delete</span>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Enhanced pagination controls */}

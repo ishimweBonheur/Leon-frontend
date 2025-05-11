@@ -4,6 +4,7 @@ import { useUsers } from "@/Hooks/useAuth";
 import { Dialog } from "@headlessui/react";
 import { useEffect, useState } from "react";
 import { Pencil, Trash2, Search, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
+import Skeleton, { SkeletonGroup } from "@/components/Skeleton";
 
 export default function UsersPage() {
   const { users, loading, refetch, deleteUser, updateUser }: any = useUsers();
@@ -138,58 +139,84 @@ export default function UsersPage() {
         </select>
       </div>
 
-      <div className="w-full overflow-x-auto rounded-lg shadow">
-        <table className="min-w-full border-collapse bg-white dark:bg-gray-900 text-sm text-left text-gray-500 dark:text-gray-400">
-          <thead>
-            <tr className="bg-gray-100 dark:bg-gray-800 uppercase text-gray-600 dark:text-gray-300 text-sm">
-              <th className="py-3 px-4">First Name</th>
-              <th className="py-3 px-4">Last Name</th>
-              <th className="py-3 px-4">Username</th>
-              <th className="py-3 px-4">Email</th>
-              <th className="py-3 px-4">Phone</th>
-              <th className="py-3 px-4">Role</th>
-              <th className="py-3 px-4">Created At</th>
-              <th className="py-3 px-4">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {paginatedUsers.length > 0 ? (
-              paginatedUsers.map((user: any) => (
-                <tr key={user._id} className="border-b text-gray-700 dark:text-gray-200">
-                  <td className="py-3 px-4">{user.firstName}</td>
-                  <td className="py-3 px-4">{user.lastName}</td>
-                  <td className="py-3 px-4">{user.username}</td>
-                  <td className="py-3 px-4">{user.email}</td>
-                  <td className="py-3 px-4">{user.phone}</td>
-                  <td className="py-3 px-4 capitalize">{user.role}</td>
-                  <td className="py-3 px-4">
-                    {new Date(user.createdAt).toLocaleString()}
-                  </td>
-                  <td className="py-3 px-4 flex gap-2">
-                    <button
-                      onClick={() => handleEdit(user)}
-                      className="text-blue-600 hover:underline"
-                    >
-                      <Pencil size={16} />
-                    </button>
-                    <button
-                      onClick={() => handleDelete(user._id)}
-                      className="text-red-600 hover:underline"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </td>
+      {/* User Table */}
+      <div className="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
+        {loading ? (
+          <div className="p-4">
+            <Skeleton type="title" className="mb-6" />
+            <div className="space-y-4">
+              {Array.from({ length: itemsPerPage }).map((_, i) => (
+                <div key={i} className="flex items-center justify-between p-4 border-b dark:border-gray-700">
+                  <div className="flex items-center space-x-4">
+                    <Skeleton type="avatar" />
+                    <div className="space-y-2">
+                      <Skeleton type="text" className="w-32" />
+                      <Skeleton type="text" className="w-48" />
+                    </div>
+                  </div>
+                  <div className="flex items-center space-x-4">
+                    <Skeleton type="text" className="w-20" />
+                    <Skeleton type="text" className="w-20" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="w-full overflow-x-auto rounded-lg shadow">
+            <table className="min-w-full border-collapse bg-white dark:bg-gray-900 text-sm text-left text-gray-500 dark:text-gray-400">
+              <thead>
+                <tr className="bg-gray-100 dark:bg-gray-800 uppercase text-gray-600 dark:text-gray-300 text-sm">
+                  <th className="py-3 px-4">First Name</th>
+                  <th className="py-3 px-4">Last Name</th>
+                  <th className="py-3 px-4">Username</th>
+                  <th className="py-3 px-4">Email</th>
+                  <th className="py-3 px-4">Phone</th>
+                  <th className="py-3 px-4">Role</th>
+                  <th className="py-3 px-4">Created At</th>
+                  <th className="py-3 px-4">Actions</th>
                 </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan={8} className="py-4 px-4 text-center text-gray-500 dark:text-gray-400">
-                  {loading ? "Loading users..." : "No users found"}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+              </thead>
+              <tbody>
+                {paginatedUsers.length > 0 ? (
+                  paginatedUsers.map((user: any) => (
+                    <tr key={user._id} className="border-b text-gray-700 dark:text-gray-200">
+                      <td className="py-3 px-4">{user.firstName}</td>
+                      <td className="py-3 px-4">{user.lastName}</td>
+                      <td className="py-3 px-4">{user.username}</td>
+                      <td className="py-3 px-4">{user.email}</td>
+                      <td className="py-3 px-4">{user.phone}</td>
+                      <td className="py-3 px-4 capitalize">{user.role}</td>
+                      <td className="py-3 px-4">
+                        {new Date(user.createdAt).toLocaleString()}
+                      </td>
+                      <td className="py-3 px-4 flex gap-2">
+                        <button
+                          onClick={() => handleEdit(user)}
+                          className="text-blue-600 hover:underline"
+                        >
+                          <Pencil size={16} />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(user._id)}
+                          className="text-red-600 hover:underline"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={8} className="py-4 px-4 text-center text-gray-500 dark:text-gray-400">
+                      {loading ? "Loading users..." : "No users found"}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {/* Pagination Controls */}

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useJobs } from "@/Hooks/jobs";
+import Skeleton, { SkeletonGroup } from "@/components/Skeleton";
 
 const HomePage = () => {
   const { jobs, loading, error, refetch } = useJobs();
@@ -99,9 +100,21 @@ const HomePage = () => {
         {/* Job List or Loader */}
         <div className="space-y-6 px-4 sm:px-0">
           {loading ? (
-            Array.from({ length: jobsPerPage }).map((_, i) => (
-              <div key={i} className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow animate-pulse h-40" />
-            ))
+            <div className="space-y-6">
+              <Skeleton type="title" className="mb-8" />
+              <div className="grid gap-6">
+                {Array.from({ length: jobsPerPage }).map((_, i) => (
+                  <div key={i} className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow">
+                    <Skeleton type="title" className="mb-4" />
+                    <SkeletonGroup count={3} type="text" className="mb-4" />
+                    <div className="flex gap-4">
+                      <Skeleton type="text" className="w-24" />
+                      <Skeleton type="text" className="w-24" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           ) : filteredJobs.length === 0 ? (
             <div className="text-center py-12 text-gray-500 dark:text-gray-400">
               <svg className="mx-auto h-10 w-10 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">

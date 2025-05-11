@@ -146,15 +146,63 @@ const LanguageSelector = () => {
       translateSelect.value = langCode;
       translateSelect.dispatchEvent(new Event("change", { bubbles: true }));
       
-      // Force page reload to apply changes
+      // Add a small delay before reload to ensure translation is applied
       setTimeout(() => {
+        // Preserve search parameters and form values before reload
+        const searchParams = new URLSearchParams(window.location.search);
+        const formValues = {};
+        document.querySelectorAll('input, select, textarea').forEach((element: any) => {
+          if (element.name) {
+            formValues[element.name] = element.value;
+          }
+        });
+        
+        // Store form values in sessionStorage
+        sessionStorage.setItem('formValues', JSON.stringify(formValues));
+        
         window.location.reload();
       }, 100);
     } else {
-      // If select element not found, reload directly
       window.location.reload();
     }
   };
+
+  // Add event listener for translation completion
+  useEffect(() => {
+    const handleTranslationComplete = () => {
+      // Restore form values after translation
+      const storedValues = sessionStorage.getItem('formValues');
+      if (storedValues) {
+        const formValues = JSON.parse(storedValues);
+        Object.entries(formValues).forEach(([name, value]) => {
+          const element = document.querySelector(`[name="${name}"]`) as HTMLInputElement;
+          if (element) {
+            element.value = value as string;
+          }
+        });
+        sessionStorage.removeItem('formValues');
+      }
+    };
+
+    // Listen for Google Translate completion
+    const observer = new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => {
+        if (mutation.type === 'childList' && mutation.addedNodes.length > 0) {
+          const addedNode = mutation.addedNodes[0] as HTMLElement;
+          if (addedNode.classList && addedNode.classList.contains('translated-ltr')) {
+            handleTranslationComplete();
+          }
+        }
+      });
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+
+    return () => observer.disconnect();
+  }, []);
 
   const currentLanguage = languageOptions.find((lang) => lang.code === selectedLanguage);
 
@@ -163,7 +211,7 @@ const LanguageSelector = () => {
   return (
     <div className="relative z-50">
       {/* Mobile View */}
-      <div className="md:hidden">
+      <div className="md:hidden ">
         <button
           onClick={() => setIsOpen(!isOpen)}
           className="flex items-center justify-center p-2 rounded-full bg-white dark:bg-gray-800 shadow-md hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
@@ -171,6 +219,7 @@ const LanguageSelector = () => {
         >
           <Globe className="w-5 h-5 text-gray-700 dark:text-gray-300" />
         </button>
+     
 
         {isOpen && (
           <div className="absolute right-0 mt-2 w-24 bg-white dark:bg-gray-800 rounded-md shadow-lg py-1 z-50">
