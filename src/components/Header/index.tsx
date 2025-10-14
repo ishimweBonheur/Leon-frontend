@@ -58,7 +58,7 @@ const Header = () => {
             <div className="w-60 max-w-full px-4 xl:mr-12">
               <Link href="/" className={`header-logo w-full`}>
                 <Image
-                  src="/images/logo/logo-img.png"
+                  src="/images/logo/logo-img-dark.png"
                   alt="logo"
                   width={150}
                   height={50}

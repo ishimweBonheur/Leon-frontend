@@ -43,7 +43,7 @@ export default function ManageApplicationsPage() {
   const handleStatusChange = (applicationId: string, status: string) => {
     updateStatusWithEmail(applicationId, status);
   };
-  
+
 
   return (
     <section className="relative py-16 px-2 md:px-4 min-h-screen  overflow-hidden">
@@ -109,11 +109,12 @@ export default function ManageApplicationsPage() {
                         </div>
                       </td>
                       <td className="py-2 px-6 text-gray-700 dark:text-gray-300">
-                        {app.job.title}
+                        {app.job?.title || 'No job title'}
                       </td>
+
                       <td className="py-2 px-6">
-                        <a 
-                          href={`mailto:${app.user.email}`} 
+                        <a
+                          href={`mailto:${app.user.email}`}
                           className="text-blue-600 dark:text-blue-400 hover:underline"
                         >
                           {app.user.email}
@@ -121,9 +122,9 @@ export default function ManageApplicationsPage() {
                       </td>
                       <td className="py-2 px-6">
                         <div className="flex flex-col space-y-2">
-                          <Link 
-                            href={app.cv} 
-                            target="_blank" 
+                          <Link
+                            href={app.cv}
+                            target="_blank"
                             className="text-blue-600 dark:text-blue-400 hover:underline text-sm flex items-center"
                           >
                             <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -131,9 +132,9 @@ export default function ManageApplicationsPage() {
                             </svg>
                             Resume
                           </Link>
-                          <Link 
-                            href={app.coverLetter} 
-                            target="_blank" 
+                          <Link
+                            href={app.coverLetter}
+                            target="_blank"
                             className="text-blue-600 dark:text-blue-400 hover:underline text-sm flex items-center"
                           >
                             <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -146,9 +147,9 @@ export default function ManageApplicationsPage() {
                       <td className="py-2 px-6">
                         <div className="flex flex-col space-y-2">
                           {app.portfolioUrl && (
-                            <Link 
-                              href={app.portfolioUrl} 
-                              target="_blank" 
+                            <Link
+                              href={app.portfolioUrl}
+                              target="_blank"
                               className="text-blue-600 dark:text-blue-400 hover:underline text-sm flex items-center"
                             >
                               <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -158,9 +159,9 @@ export default function ManageApplicationsPage() {
                             </Link>
                           )}
                           {app.githubUrl && (
-                            <Link 
-                              href={app.githubUrl} 
-                              target="_blank" 
+                            <Link
+                              href={app.githubUrl}
+                              target="_blank"
                               className="text-blue-600 dark:text-blue-400 hover:underline text-sm flex items-center"
                             >
                               <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 24 24">
@@ -170,9 +171,9 @@ export default function ManageApplicationsPage() {
                             </Link>
                           )}
                           {app.linkedInProfile && (
-                            <Link 
-                              href={app.linkedInProfile} 
-                              target="_blank" 
+                            <Link
+                              href={app.linkedInProfile}
+                              target="_blank"
                               className="text-blue-600 dark:text-blue-400 hover:underline text-sm flex items-center"
                             >
                               <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 24 24">
@@ -184,13 +185,12 @@ export default function ManageApplicationsPage() {
                         </div>
                       </td>
                       <td className="py-2 px-6">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                          app.status === "Accepted" 
-                            ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200" 
-                            : app.status === "Rejected" 
-                              ? "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200" 
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${app.status === "Accepted"
+                            ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                            : app.status === "Rejected"
+                              ? "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
                               : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-                        }`}>
+                          }`}>
                           {app.status}
                         </span>
                       </td>
@@ -199,27 +199,24 @@ export default function ManageApplicationsPage() {
                           <button
                             onClick={() => handleStatusChange(app._id, "Accepted")}
                             disabled={emailLoading}
-                            className={`inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 ${
-                              emailLoading ? 'opacity-70 cursor-not-allowed' : ''
-                            }`}
+                            className={`inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 ${emailLoading ? 'opacity-70 cursor-not-allowed' : ''
+                              }`}
                           >
                             Approve
                           </button>
                           <button
                             onClick={() => handleStatusChange(app._id, "Rejected")}
                             disabled={emailLoading}
-                            className={`inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 ${
-                              emailLoading ? 'opacity-70 cursor-not-allowed' : ''
-                            }`}
+                            className={`inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 ${emailLoading ? 'opacity-70 cursor-not-allowed' : ''
+                              }`}
                           >
                             Reject
                           </button>
                           <button
                             onClick={() => handleStatusChange(app._id, "Shortlisted")}
                             disabled={emailLoading}
-                            className={`inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
-                              emailLoading ? 'opacity-70 cursor-not-allowed' : ''
-                            }`}
+                            className={`inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${emailLoading ? 'opacity-70 cursor-not-allowed' : ''
+                              }`}
                           >
                             Shortlist
                           </button>
@@ -287,11 +284,10 @@ export default function ManageApplicationsPage() {
                       <button
                         key={page}
                         onClick={() => setCurrentPage(page)}
-                        className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
-                          currentPage === page
+                        className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${currentPage === page
                             ? 'z-10 bg-blue-50 border-blue-500 text-blue-600 dark:bg-blue-900/30 dark:border-blue-700 dark:text-blue-300'
                             : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-600'
-                        }`}
+                          }`}
                       >
                         {page}
                       </button>

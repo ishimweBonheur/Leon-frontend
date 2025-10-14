@@ -146,62 +146,86 @@ const LanguageSelector = () => {
       translateSelect.value = langCode;
       translateSelect.dispatchEvent(new Event("change", { bubbles: true }));
       
-      // Add a small delay before reload to ensure translation is applied
       setTimeout(() => {
-        // Preserve search parameters and form values before reload
         const searchParams = new URLSearchParams(window.location.search);
-        const formValues = {};
-        document.querySelectorAll('input, select, textarea').forEach((element: any) => {
-          if (element.name) {
-            formValues[element.name] = element.value;
+        const formValues: Record<string, {
+          value: string;
+          checked?: boolean;
+          selected?: number;
+        }> = {};
+
+        document.querySelectorAll('input, select, textarea').forEach((element) => {
+          const el = element as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+          if (el.name) {
+            formValues[el.name] = {
+              value: el.value,
+              checked: el instanceof HTMLInputElement && el.type === 'checkbox' ? el.checked : undefined,
+              selected: el instanceof HTMLSelectElement ? el.selectedIndex : undefined
+            };
           }
         });
+
+        const stateToPreserve = {
+          searchParams: searchParams.toString(),
+          formValues: formValues,
+          scrollPosition: window.scrollY
+        };
         
-        // Store form values in sessionStorage
-        sessionStorage.setItem('formValues', JSON.stringify(formValues));
-        
+        localStorage.setItem('translationPreserveState', JSON.stringify(stateToPreserve));
         window.location.reload();
-      }, 100);
+      }, 500);
     } else {
       window.location.reload();
     }
   };
 
-  // Add event listener for translation completion
   useEffect(() => {
-    const handleTranslationComplete = () => {
-      // Restore form values after translation
-      const storedValues = sessionStorage.getItem('formValues');
-      if (storedValues) {
-        const formValues = JSON.parse(storedValues);
-        Object.entries(formValues).forEach(([name, value]) => {
-          const element = document.querySelector(`[name="${name}"]`) as HTMLInputElement;
-          if (element) {
-            element.value = value as string;
-          }
-        });
-        sessionStorage.removeItem('formValues');
-      }
-    };
+    try {
+      const preservedState = localStorage.getItem('translationPreserveState');
+      if (preservedState) {
+        const state = JSON.parse(preservedState) as {
+          searchParams?: string;
+          formValues?: Record<string, any>;
+          scrollPosition?: number;
+        };
 
-    // Listen for Google Translate completion
-    const observer = new MutationObserver((mutations) => {
-      mutations.forEach((mutation) => {
-        if (mutation.type === 'childList' && mutation.addedNodes.length > 0) {
-          const addedNode = mutation.addedNodes[0] as HTMLElement;
-          if (addedNode.classList && addedNode.classList.contains('translated-ltr')) {
-            handleTranslationComplete();
-          }
+        // Restore URL parameters
+        if (state.searchParams) {
+          window.history.replaceState(null, '', `?${state.searchParams}`);
         }
-      });
-    });
 
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true
-    });
+        // Restore form values with null checks
+        if (state.formValues) {
+          Object.entries(state.formValues).forEach(([name, value]) => {
+            const element = document.querySelector(`[name="${name}"]`);
+            if (element) {
+              if (element instanceof HTMLInputElement) {
+                element.value = value.value || '';
+                if (element.type === 'checkbox' && typeof value.checked === 'boolean') {
+                  element.checked = value.checked;
+                }
+              } else if (element instanceof HTMLSelectElement && typeof value.selected === 'number') {
+                element.selectedIndex = value.selected;
+              } else if (element instanceof HTMLTextAreaElement) {
+                element.value = value.value || '';
+              }
+              
+              const event = new Event('input', { bubbles: true });
+              element.dispatchEvent(event);
+            }
+          });
+        }
 
-    return () => observer.disconnect();
+        if (typeof state.scrollPosition === 'number') {
+          window.scrollTo(0, state.scrollPosition);
+        }
+        
+        localStorage.removeItem('translationPreserveState');
+      }
+    } catch (error) {
+      console.error('Error restoring translation state:', error);
+      localStorage.removeItem('translationPreserveState');
+    }
   }, []);
 
   const currentLanguage = languageOptions.find((lang) => lang.code === selectedLanguage);
